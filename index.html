@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyLearningList</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Verdana&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --mal-blue:#2e51a2;--mal-blue-dark:#1a3a7a;--mal-blue-light:#4a6bc0;
+  --mal-blue-bg:#f0f4ff;--mal-header:#1d439b;
+  --border:#d8dce6;--bg:#f6f6f6;--white:#fff;
+  --text:#333;--text-muted:#666;--text-light:#999;
+  --link:#1e4bb8;--link-hover:#e85d00;
+  --row-hover:#eef2ff;--row-alt:#fafbff;
+  --learning:#2e7d32;--completed:#1a237e;--planned:#4a148c;
+  --onhold:#e65100;--dropped:#b71c1c;
+  --star:#f5a623;--tag-bg:#e8edf8;--tag-text:#2e51a2;
+  --sidebar-w:200px;--content-w:780px;
+  font-family:Verdana,Geneva,sans-serif;font-size:12px;
+}
+body{background:var(--bg);color:var(--text);min-height:600px}
+
+/* TOP NAV */
+#topnav{background:var(--mal-header);color:#fff;height:32px;display:flex;align-items:center;padding:0 8px;gap:0}
+#topnav .logo{font-size:15px;font-weight:700;color:#fff;text-decoration:none;letter-spacing:-.3px;margin-right:16px;white-space:nowrap}
+#topnav .logo span{color:#ffa500}
+.nav-links{display:flex;gap:0;height:32px}
+.nav-links a{color:#dde3f4;font-size:11px;padding:0 10px;height:32px;display:flex;align-items:center;text-decoration:none;border-right:1px solid #2a4db5;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{background:#1a3a7a;color:#fff}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-right .username{color:#fff;font-size:11px;font-weight:700}
+.nav-right .btn-sm{background:#e65c00;color:#fff;border:none;padding:2px 8px;font-size:10px;cursor:pointer;border-radius:2px}
+.search-bar{display:flex;height:20px}
+.search-bar input{border:none;padding:0 6px;font-size:11px;width:140px;outline:none}
+.search-bar button{background:#ffa500;border:none;color:#fff;padding:0 6px;cursor:pointer;font-size:10px}
+
+/* SUBNAV */
+#subnav{background:var(--mal-blue);height:26px;display:flex;align-items:stretch;padding:0 8px}
+#subnav a{color:#b8c8f0;font-size:11px;padding:0 10px;display:flex;align-items:center;text-decoration:none;cursor:pointer;border-right:1px solid #3a62c0}
+#subnav a:hover,#subnav a.active{background:#1a3a7a;color:#fff}
+
+/* LAYOUT */
+#layout{display:flex;max-width:980px;margin:8px auto;gap:8px;align-items:flex-start}
+#sidebar{width:var(--sidebar-w);flex-shrink:0}
+#main{flex:1;min-width:0}
+
+/* SIDEBAR */
+.sidebar-block{background:var(--white);border:1px solid var(--border);margin-bottom:6px}
+.sidebar-block h3{background:var(--mal-blue);color:#fff;font-size:11px;padding:5px 8px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.sidebar-block .content{padding:6px 8px}
+.sidebar-profile{text-align:center;padding:8px}
+.avatar-wrap{width:70px;height:70px;margin:0 auto 6px;background:#d0d8f0;border-radius:2px;overflow:hidden;border:2px solid var(--mal-blue)}
+.avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.sidebar-username{font-weight:700;font-size:13px;color:var(--mal-blue)}
+.sidebar-stats{margin-top:6px;font-size:10px}
+.stat-row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #f0f2f8}
+.stat-row .label{color:var(--text-muted)}
+.stat-row .val{font-weight:700;color:var(--mal-blue)}
+.sidebar-nav a{display:block;padding:4px 8px;color:var(--link);text-decoration:none;font-size:11px;border-bottom:1px solid #f0f2f8;cursor:pointer}
+.sidebar-nav a:hover{color:var(--link-hover);background:var(--row-hover)}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:3px;padding:6px 8px}
+.tag{background:var(--tag-bg);color:var(--tag-text);font-size:10px;padding:2px 6px;border-radius:2px;cursor:pointer;border:1px solid #c5d0e8}
+.tag:hover{background:var(--mal-blue);color:#fff}
+
+/* CONTENT AREA */
+.page{display:none}
+.page.active{display:block}
+
+/* LIST PAGE */
+.list-header{background:var(--white);border:1px solid var(--border);padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.list-header h1{font-size:14px;color:var(--mal-blue);font-weight:700}
+.list-tabs{display:flex;gap:0;margin-bottom:6px}
+.list-tab{background:var(--white);border:1px solid var(--border);border-right:none;padding:4px 12px;font-size:11px;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:4px}
+.list-tab:last-child{border-right:1px solid var(--border)}
+.list-tab.active{background:var(--mal-blue);color:#fff;border-color:var(--mal-blue)}
+.list-tab .count{font-size:10px;background:rgba(255,255,255,.25);padding:0 4px;border-radius:8px;min-width:16px;text-align:center}
+.list-tab:not(.active) .count{background:#e8edf8;color:var(--text-muted)}
+.list-controls{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.list-controls input{border:1px solid var(--border);padding:3px 6px;font-size:11px;width:160px;outline:none}
+.list-controls select{border:1px solid var(--border);padding:3px 6px;font-size:11px;outline:none;background:#fff}
+.list-controls .btn{background:var(--mal-blue);color:#fff;border:none;padding:3px 8px;font-size:11px;cursor:pointer}
+
+.skill-table{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border)}
+.skill-table th{background:var(--mal-blue);color:#fff;text-align:left;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;border-right:1px solid #3a62c0}
+.skill-table th:hover{background:#1a3a7a}
+.skill-table td{padding:5px 8px;font-size:11px;border-bottom:1px solid #eef0f8;vertical-align:middle}
+.skill-table tr:nth-child(even) td{background:var(--row-alt)}
+.skill-table tr:hover td{background:var(--row-hover)}
+.skill-thumb{width:32px;height:40px;object-fit:cover;border-radius:1px;display:block;background:#d0d8f0;border:1px solid #bbc5de;flex-shrink:0}
+.skill-thumb-wrap{width:32px;height:40px;background:var(--mal-blue);border-radius:1px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid #bbc5de}
+.skill-title-cell{display:flex;align-items:center;gap:8px}
+.skill-name{color:var(--link);font-weight:700;font-size:12px;text-decoration:none;cursor:pointer}
+.skill-name:hover{color:var(--link-hover)}
+.skill-tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.skill-tag{background:var(--tag-bg);color:var(--tag-text);font-size:9px;padding:1px 4px;border-radius:1px}
+.progress-bar-wrap{width:80px;background:#e0e0e0;height:8px;border-radius:1px;overflow:hidden}
+.progress-bar{height:8px;background:var(--mal-blue);border-radius:1px}
+.rating-stars{color:var(--star);font-size:11px}
+.status-badge{font-size:10px;padding:2px 6px;border-radius:1px;font-weight:700;white-space:nowrap}
+.status-Learning{background:#e8f5e9;color:var(--learning)}
+.status-Completed{background:#e8eaf6;color:var(--completed)}
+.status-Planned{background:#f3e5f5;color:var(--planned)}
+.status-On.Hold,.status-OnHold{background:#fff3e0;color:var(--onhold)}
+.status-Dropped{background:#ffebee;color:var(--dropped)}
+.diff-badge{font-size:10px;padding:2px 6px;border-radius:1px}
+.diff-Beginner{background:#e8f5e9;color:#2e7d32}
+.diff-Intermediate{background:#fff8e1;color:#f57f17}
+.diff-Advanced{background:#fce4ec;color:#c62828}
+.diff-Expert{background:#ede7f6;color:#4527a0}
+
+/* SKILL DETAIL PAGE */
+.detail-header{background:var(--white);border:1px solid var(--border);padding:0;margin-bottom:6px;overflow:hidden}
+.detail-banner{background:linear-gradient(135deg,#1a3a7a,var(--mal-blue));height:80px;display:flex;align-items:flex-end;padding:10px;position:relative}
+.detail-icon{width:60px;height:75px;background:var(--white);border:2px solid var(--border);border-radius:1px;display:flex;align-items:center;justify-content:center;font-size:28px;position:absolute;bottom:-20px;left:10px}
+.detail-title-area{margin-left:80px;padding-bottom:4px}
+.detail-title{color:#fff;font-size:16px;font-weight:700}
+.detail-meta{color:#b8c8f0;font-size:11px}
+.detail-body{display:flex;gap:8px;padding:28px 10px 10px}
+.detail-sidebar{width:160px;flex-shrink:0}
+.detail-content{flex:1;min-width:0}
+.info-table{width:100%;border-collapse:collapse;margin-bottom:8px}
+.info-table td{padding:4px 6px;font-size:11px;border-bottom:1px solid #f0f2f8;vertical-align:top}
+.info-table td:first-child{color:var(--text-muted);width:90px;font-weight:700;white-space:nowrap}
+.section-title{background:var(--mal-blue);color:#fff;font-size:11px;padding:4px 8px;font-weight:700;text-transform:uppercase;margin-bottom:4px;letter-spacing:.3px}
+.section-block{background:var(--white);border:1px solid var(--border);margin-bottom:6px;overflow:hidden}
+.section-body{padding:8px 10px;font-size:12px;line-height:1.6}
+.topic-list{list-style:none}
+.topic-item{display:flex;align-items:flex-start;gap:6px;padding:4px 8px;border-bottom:1px solid #f0f2f8;font-size:11px}
+.topic-item:hover{background:var(--row-hover)}
+.topic-check{width:14px;height:14px;cursor:pointer;flex-shrink:0;margin-top:1px;accent-color:var(--mal-blue)}
+.topic-name.done{text-decoration:line-through;color:var(--text-light)}
+.topic-badge{font-size:9px;background:#fff3e0;color:#e65100;padding:1px 4px;border-radius:1px;margin-left:auto}
+.add-list-panel{padding:8px;background:#f9f9fc;border:1px solid var(--border)}
+.add-list-panel select,.add-list-panel input{border:1px solid var(--border);padding:4px 6px;font-size:11px;width:100%;margin-bottom:4px;outline:none;background:#fff}
+.add-list-panel button{background:var(--mal-blue);color:#fff;border:none;padding:4px 12px;font-size:11px;cursor:pointer;width:100%}
+.add-list-panel button:hover{background:var(--mal-blue-dark)}
+
+/* PROFILE PAGE */
+.profile-header{background:var(--white);border:1px solid var(--border);padding:0;margin-bottom:6px;overflow:hidden}
+.profile-banner{background:linear-gradient(135deg,#0d1e4a,var(--mal-blue));height:100px;position:relative}
+.profile-avatar{width:80px;height:80px;border:3px solid var(--white);border-radius:2px;background:var(--mal-blue-light);position:absolute;bottom:-20px;left:16px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.profile-info{padding:28px 16px 12px;display:flex;justify-content:space-between;align-items:flex-start}
+.profile-name{font-size:18px;font-weight:700;color:var(--mal-blue)}
+.profile-joined{font-size:11px;color:var(--text-muted)}
+.profile-stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pstat{text-align:center;padding:10px 4px;border-right:1px solid var(--border)}
+.pstat:last-child{border-right:none}
+.pstat .num{font-size:18px;font-weight:700;color:var(--mal-blue)}
+.pstat .lbl{font-size:10px;color:var(--text-muted);margin-top:2px}
+.stat-bar-section{background:var(--white);border:1px solid var(--border);margin-bottom:6px;overflow:hidden}
+.stat-bar{display:flex;height:20px;width:100%;overflow:hidden;border-radius:1px}
+.stat-bar-seg{display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700}
+.activity-item{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f2f8;font-size:11px;align-items:center}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.activity-time{color:var(--text-light);font-size:10px;margin-left:auto;white-space:nowrap}
+
+/* EXPLORE PAGE */
+.explore-filters{background:var(--white);border:1px solid var(--border);padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.explore-filters label{font-size:11px;color:var(--text-muted)}
+.explore-filters select,.explore-filters input{border:1px solid var(--border);padding:3px 6px;font-size:11px;outline:none;background:#fff}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.skill-card{background:var(--white);border:1px solid var(--border);overflow:hidden;cursor:pointer}
+.skill-card:hover{border-color:var(--mal-blue)}
+.skill-card-icon{height:90px;background:var(--mal-blue);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative}
+.skill-card-body{padding:6px 8px}
+.skill-card-title{font-size:12px;font-weight:700;color:var(--link);margin-bottom:3px}
+.skill-card-meta{font-size:10px;color:var(--text-muted)}
+.skill-card-rating{color:var(--star);font-size:11px}
+.score-box{background:var(--mal-blue);color:#fff;font-size:11px;font-weight:700;padding:2px 5px;position:absolute;top:4px;right:4px;border-radius:1px}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center}
+.modal-box{background:var(--white);border:1px solid var(--border);width:480px;max-height:85vh;overflow-y:auto}
+.modal-header{background:var(--mal-blue);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:13px;font-weight:700}
+.modal-close{background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:0 4px}
+.modal-body{padding:12px}
+.form-row{margin-bottom:8px}
+.form-row label{display:block;font-size:11px;color:var(--text-muted);margin-bottom:3px;font-weight:700}
+.form-row select,.form-row input,.form-row textarea{border:1px solid var(--border);padding:5px 8px;font-size:12px;width:100%;outline:none;background:#fff}
+.form-row textarea{resize:vertical;min-height:60px;font-family:inherit}
+.form-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.btn-primary{background:var(--mal-blue);color:#fff;border:none;padding:5px 16px;font-size:12px;cursor:pointer}
+.btn-secondary{background:#f0f4ff;color:var(--mal-blue);border:1px solid var(--border);padding:5px 16px;font-size:12px;cursor:pointer}
+.btn-danger{background:#c62828;color:#fff;border:none;padding:5px 16px;font-size:12px;cursor:pointer}
+
+/* BREADCRUMB */
+.breadcrumb{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.breadcrumb a{color:var(--link);text-decoration:none;cursor:pointer}
+.breadcrumb a:hover{color:var(--link-hover)}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:40px;right:16px;background:var(--mal-blue);color:#fff;padding:8px 16px;border-radius:2px;font-size:12px;z-index:2000;animation:fadeInOut 2.5s forwards}
+@keyframes fadeInOut{0%{opacity:0;transform:translateY(-10px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0}}
+
+/* FOOTER */
+#footer{background:#2a2a2a;color:#999;font-size:10px;text-align:center;padding:12px;margin-top:16px}
+#footer a{color:#aaa;text-decoration:none}
+
+.hidden{display:none!important}
+.flex{display:flex}
+.gap-4{gap:4px}
+.text-muted{color:var(--text-muted)}
+.text-right{text-align:right}
+</style>
+</head>
+<body>
+
+<div id="topnav">
+  <a class="logo" onclick="nav('explore')">MyLearning<span>List</span></a>
+  <div class="nav-links">
+    <a onclick="nav('explore')" id="nav-explore">Explore</a>
+    <a onclick="nav('list')" id="nav-list">My List</a>
+    <a onclick="nav('profile')" id="nav-profile">Profile</a>
+    <a onclick="nav('community')">Community</a>
+    <a onclick="nav('explore')">Forum</a>
+  </div>
+  <div class="nav-right">
+    <div class="search-bar">
+      <input type="text" placeholder="Search skills..." id="global-search" onkeydown="if(event.key==='Enter')globalSearch()">
+      <button onclick="globalSearch()">Go</button>
+    </div>
+    <span class="username">TechLearner</span>
+    <button class="btn-sm">Sign Out</button>
+  </div>
+</div>
+
+<div id="subnav">
+  <a onclick="nav('explore')" id="sub-explore" class="active">Skill Database</a>
+  <a onclick="nav('list')" id="sub-list">My Learning List</a>
+  <a onclick="nav('profile')" id="sub-profile">My Profile</a>
+  <a onclick="nav('community')" id="sub-community">Community</a>
+  <a onclick="openAddModal()">+ Add Skill</a>
+</div>
+
+<div id="layout">
+  <div id="sidebar">
+    <div class="sidebar-block">
+      <div class="sidebar-profile">
+        <div class="avatar-wrap"><div style="width:100%;height:100%;background:var(--mal-blue);display:flex;align-items:center;justify-content:center;font-size:32px">👨‍💻</div></div>
+        <div class="sidebar-username">TechLearner</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Member since Jan 2024</div>
+        <div class="sidebar-stats" id="sidebar-stats"></div>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <h3>My Lists</h3>
+      <div class="sidebar-nav" id="sidebar-lists"></div>
+    </div>
+    <div class="sidebar-block">
+      <h3>Tags</h3>
+      <div class="tag-cloud">
+        <span class="tag" onclick="filterByTag('DevOps')">DevOps</span>
+        <span class="tag" onclick="filterByTag('Cloud')">Cloud</span>
+        <span class="tag" onclick="filterByTag('Security')">Security</span>
+        <span class="tag" onclick="filterByTag('Networking')">Networking</span>
+        <span class="tag" onclick="filterByTag('Linux')">Linux</span>
+        <span class="tag" onclick="filterByTag('Python')">Python</span>
+        <span class="tag" onclick="filterByTag('Containers')">Containers</span>
+        <span class="tag" onclick="filterByTag('Database')">Database</span>
+        <span class="tag" onclick="filterByTag('CI/CD')">CI/CD</span>
+        <span class="tag" onclick="filterByTag('IaC')">IaC</span>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <h3>Study Streak</h3>
+      <div style="padding:8px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:var(--mal-blue)" id="streak-num">7</div>
+        <div style="font-size:10px;color:var(--text-muted)">Day Streak 🔥</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Best: 21 days</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <!-- EXPLORE PAGE -->
+    <div class="page active" id="page-explore">
+      <div class="list-header">
+        <h1>🎓 Skill &amp; Technology Database</h1>
+        <div style="font-size:11px;color:var(--text-muted)" id="explore-count">Loading...</div>
+      </div>
+      <div class="explore-filters">
+        <label>Category:</label>
+        <select id="filter-cat" onchange="renderExplore()">
+          <option value="">All Categories</option>
+          <option>Linux &amp; OS</option>
+          <option>Networking</option>
+          <option>Cloud</option>
+          <option>Containers</option>
+          <option>Security</option>
+          <option>Programming</option>
+          <option>DevOps</option>
+          <option>Database</option>
+          <option>Certification</option>
+        </select>
+        <label>Difficulty:</label>
+        <select id="filter-diff" onchange="renderExplore()">
+          <option value="">All</option>
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+          <option>Expert</option>
+        </select>
+        <label>Sort:</label>
+        <select id="filter-sort" onchange="renderExplore()">
+          <option value="rating">Rating</option>
+          <option value="title">Title</option>
+          <option value="members">Members</option>
+          <option value="hours">Hours</option>
+        </select>
+        <input type="text" id="explore-search" placeholder="Search..." style="border:1px solid var(--border);padding:3px 6px;font-size:11px;outline:none;width:140px" oninput="renderExplore()">
+      </div>
+      <div class="skill-grid" id="explore-grid"></div>
+    </div>
+
+    <!-- LIST PAGE -->
+    <div class="page" id="page-list">
+      <div class="list-header">
+        <h1>📚 TechLearner's Learning List</h1>
+        <div style="font-size:11px;color:var(--text-muted)">Last updated: today</div>
+      </div>
+      <div class="list-tabs" id="list-tabs"></div>
+      <div class="list-controls">
+        <input type="text" id="list-search" placeholder="Search your list..." oninput="renderList()">
+        <select id="list-sort" onchange="renderList()">
+          <option value="title">Title</option>
+          <option value="rating">My Rating</option>
+          <option value="progress">Progress</option>
+          <option value="updated">Last Updated</option>
+        </select>
+        <button class="btn" onclick="openAddModal()">+ Add Skill</button>
+        <button class="btn" style="background:#666" onclick="exportList()">Export</button>
+      </div>
+      <table class="skill-table" id="list-table">
+        <thead>
+          <tr>
+            <th style="width:30px">#</th>
+            <th>Skill / Technology</th>
+            <th style="width:100px">Progress</th>
+            <th style="width:70px">Score</th>
+            <th style="width:80px">Status</th>
+            <th style="width:70px">Hours</th>
+            <th style="width:80px">Updated</th>
+            <th style="width:50px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="list-body"></tbody>
+      </table>
+    </div>
+
+    <!-- SKILL DETAIL PAGE -->
+    <div class="page" id="page-detail">
+      <div class="breadcrumb">
+        <a onclick="nav('explore')">Skill Database</a> &gt; <span id="detail-breadcrumb">Skill</span>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="profile-header">
+        <div class="profile-banner"></div>
+        <div class="profile-info">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+              <div style="font-size:24px">👨‍💻</div>
+              <div>
+                <div class="profile-name">TechLearner</div>
+                <div class="profile-joined">Member since January 2024 · Last online: today</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Aspiring DevOps Engineer | Linux enthusiast | RHCSA certified</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--text-muted)">🔥 7 day streak</div>
+            <div style="font-size:11px;color:var(--text-muted)">📅 Study Log</div>
+          </div>
+        </div>
+        <div class="profile-stats-row" id="profile-stats-row"></div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div class="stat-bar-section">
+            <div class="section-title">Learning Progress by Status</div>
+            <div style="padding:10px">
+              <div class="stat-bar" id="profile-stat-bar"></div>
+              <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap" id="profile-stat-legend"></div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Recent Activity</div>
+            <div id="activity-feed"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Completed Skills</div>
+            <table class="skill-table" style="border:none">
+              <thead><tr>
+                <th>Skill</th>
+                <th style="width:80px">Score</th>
+                <th style="width:80px">Completed</th>
+              </tr></thead>
+              <tbody id="completed-list"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="width:200px;flex-shrink:0">
+          <div class="section-block">
+            <div class="section-title">Favorite Skills</div>
+            <div style="padding:8px" id="fav-skills"></div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Score Distribution</div>
+            <div style="padding:8px" id="score-dist"></div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Achievements</div>
+            <div style="padding:8px;display:flex;flex-wrap:wrap;gap:4px" id="achievements"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY PAGE -->
+    <div class="page" id="page-community">
+      <div class="list-header"><h1>👥 Community Learning Hub</h1></div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1">
+          <div class="section-block">
+            <div class="section-title">Recent Reviews</div>
+            <div id="community-reviews"></div>
+          </div>
+        </div>
+        <div style="width:200px;flex-shrink:0">
+          <div class="section-block">
+            <div class="section-title">Top Learners</div>
+            <div style="padding:8px" id="top-learners"></div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Popular This Week</div>
+            <div style="padding:8px" id="popular-skills"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">
+  MyLearningList &copy; 2024 · <a href="#">Help</a> · <a href="#">About</a> · <a href="#">Contact</a> · <a href="#">Recommendations</a>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Add to My List</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-skill-info" style="display:flex;gap:8px;margin-bottom:10px;padding:8px;background:#f0f4ff;border:1px solid var(--border)">
+        <div id="modal-icon" style="font-size:28px;width:40px;text-align:center"></div>
+        <div>
+          <div id="modal-skill-name" style="font-weight:700;font-size:13px;color:var(--mal-blue)"></div>
+          <div id="modal-skill-cat" style="font-size:11px;color:var(--text-muted)"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Status</label>
+        <select id="form-status">
+          <option>Learning</option>
+          <option>Completed</option>
+          <option>Planned</option>
+          <option>On Hold</option>
+          <option>Dropped</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>My Score (1–10)</label>
+        <input type="number" id="form-score" min="0" max="10" step="1" placeholder="Leave blank if not rated">
+      </div>
+      <div class="form-row">
+        <label>Topics Completed / Total Topics</label>
+        <div style="display:flex;gap:6px">
+          <input type="number" id="form-progress" min="0" placeholder="Completed" style="width:50%">
+          <input type="number" id="form-total" min="1" placeholder="Total" style="width:50%">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Hours Studied</label>
+        <input type="number" id="form-hours" min="0" placeholder="0">
+      </div>
+      <div class="form-row">
+        <label>Personal Notes</label>
+        <textarea id="form-notes" placeholder="Add notes, resources, tips..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-danger hidden" id="btn-remove" onclick="removeFromList()">Remove</button>
+        <button class="btn-primary" onclick="saveToList()">Save to List</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SKILLS_DB = [
+  {id:'linux',title:'Linux Fundamentals',icon:'🐧',category:'Linux & OS',difficulty:'Beginner',hours:60,rating:8.7,members:15420,tags:['Linux','OS','System'],
+   desc:'Master the Linux command line, file system, processes, and system administration essentials.',
+   prereqs:['Basic computer literacy','Terminal familiarity'],
+   topics:['File System Navigation','File Permissions','Process Management','Text Processing','Shell Scripting','Package Management','User Administration','Networking Basics','System Monitoring','Cron Jobs','Log Management','Systemd'],
+   resources:['The Linux Command Line (book)','Linux Journey (linuxjourney.com)','OverTheWire Bandit','LPIC-1 Study Guide'],
+   related:['rhcsa','networking','bash'],
+   nextSkills:['rhcsa','bash','networking']},
+  {id:'rhcsa',title:'RHCSA Certification',icon:'🎓',category:'Certification',difficulty:'Intermediate',hours:120,rating:9.1,members:8750,tags:['Linux','Certification','RedHat'],
+   desc:'Red Hat Certified System Administrator — the gold standard for Linux enterprise administration.',
+   prereqs:['Linux Fundamentals','Basic networking knowledge'],
+   topics:['Essential Tools','Create/Manage Files','Operate Running Systems','Configure Local Storage','Create/Manage File Systems','Deploy, Configure, Maintain Systems','Manage Basic Networking','Manage Users and Groups','Manage Security','Containers Basics','Boot Troubleshooting','SELinux'],
+   resources:['RHCSA 9 Study Guide','Sander van Vugt Course','Red Hat Learning Subscription','Practice Exams'],
+   related:['linux','rhce','ansible'],
+   nextSkills:['rhce','ansible','linux-advanced']},
+  {id:'networking',title:'Networking Fundamentals',icon:'🌐',category:'Networking',difficulty:'Beginner',hours:80,rating:8.4,members:19200,tags:['Networking','TCP/IP','DNS'],
+   desc:'Comprehensive networking from OSI model to TCP/IP, subnetting, DNS, DHCP, routing protocols.',
+   prereqs:['Basic computer literacy'],
+   topics:['OSI Model','TCP/IP Stack','IP Addressing','Subnetting','DNS','DHCP','HTTP/HTTPS','VLANs','Routing Protocols','Switching','Firewalls','VPN'],
+   resources:['Professor Messer N10-008','Computer Networks (Tanenbaum)','Cisco NetAcad','Packet Tracer Labs'],
+   related:['ccna','docker','linux'],
+   nextSkills:['ccna','docker','aws']},
+  {id:'docker',title:'Docker & Containerization',icon:'🐳',category:'Containers',difficulty:'Intermediate',hours:50,rating:9.0,members:22100,tags:['Containers','Docker','DevOps'],
+   desc:'Learn containerization from basics to Docker Compose, multi-stage builds, and container security.',
+   prereqs:['Linux Fundamentals','Basic networking'],
+   topics:['Container Concepts','Docker Architecture','Dockerfile','Images & Layers','Volumes & Mounts','Networking','Docker Compose','Container Security','Registry','Multi-stage Builds','Health Checks','Swarm Basics'],
+   resources:['Docker Official Docs','Docker Deep Dive (Poulton)','Play with Docker','KodeKloud Docker Course'],
+   related:['kubernetes','linux','devops'],
+   nextSkills:['kubernetes','docker-advanced']},
+  {id:'kubernetes',title:'Kubernetes',icon:'☸️',category:'Containers',difficulty:'Advanced',hours:150,rating:9.3,members:16800,tags:['Kubernetes','K8s','Containers','Cloud'],
+   desc:'Production-grade container orchestration — deployments, services, ingress, RBAC, Helm, and GitOps.',
+   prereqs:['Docker','Linux','Networking basics','YAML'],
+   topics:['Architecture','Pods & ReplicaSets','Deployments','Services & Ingress','ConfigMaps & Secrets','Persistent Volumes','RBAC','Helm','Namespaces','Resource Limits','HPA','DaemonSets','StatefulSets','Network Policies','Monitoring'],
+   resources:['Kubernetes Up & Running','CKA Study Guide','KodeKloud CKA','killer.sh Practice'],
+   related:['docker','aws','devops','helm'],
+   nextSkills:['cka','argo-cd','terraform']},
+  {id:'python',title:'Python Programming',icon:'🐍',category:'Programming',difficulty:'Beginner',hours:100,rating:9.2,members:41500,tags:['Python','Programming','Scripting'],
+   desc:'From Python basics to automation, scripting, data handling, APIs, and DevOps tooling.',
+   prereqs:['Basic programming concepts (helpful)'],
+   topics:['Syntax & Variables','Control Flow','Functions','Lists & Dicts','OOP','File I/O','Modules & Packages','Error Handling','Regex','APIs & Requests','Automation Scripts','Testing'],
+   resources:['Automate the Boring Stuff','Python Crash Course','Real Python website','100 Days of Code'],
+   related:['ansible','terraform','linux'],
+   nextSkills:['ansible','terraform','django']},
+  {id:'aws',title:'AWS Cloud Practitioner',icon:'☁️',category:'Cloud',difficulty:'Beginner',hours:70,rating:8.8,members:29300,tags:['AWS','Cloud','Certification'],
+   desc:'Amazon Web Services fundamentals — compute, storage, networking, security, and billing.',
+   prereqs:['Basic networking','Linux basics'],
+   topics:['Cloud Concepts','IAM','EC2','S3','VPC','RDS','Lambda','CloudFront','Route 53','CloudWatch','SNS & SQS','Pricing & Billing','Security Basics'],
+   resources:['Adrian Cantrill Course','Stephane Maarek Udemy','AWS Official Training','Practice Exams (Tutorials Dojo)'],
+   related:['azure','kubernetes','terraform'],
+   nextSkills:['aws-saa','aws-dva','terraform']},
+  {id:'devops',title:'DevOps Principles',icon:'♾️',category:'DevOps',difficulty:'Intermediate',hours:90,rating:8.9,members:13400,tags:['DevOps','CI/CD','Culture'],
+   desc:'DevOps culture, practices, CI/CD pipelines, monitoring, SRE principles, and the DevOps lifecycle.',
+   prereqs:['Linux','Git basics','One programming language'],
+   topics:['DevOps Culture','Version Control','CI/CD','Infrastructure as Code','Monitoring & Alerting','Log Management','Configuration Management','Containerization','Cloud Basics','Security (DevSecOps)','Agile/Scrum','SRE Principles'],
+   resources:['The Phoenix Project (novel)','The DevOps Handbook','Google SRE Book','DevOps Roadmap (roadmap.sh)'],
+   related:['docker','kubernetes','ansible','terraform'],
+   nextSkills:['ansible','terraform','jenkins']},
+  {id:'activedir',title:'Active Directory',icon:'🏢',category:'Security',difficulty:'Intermediate',hours:80,rating:8.3,members:9800,tags:['Active Directory','Windows','Security'],
+   desc:'Microsoft Active Directory — users, groups, GPOs, forests, trusts, Kerberos, and domain management.',
+   prereqs:['Windows Server basics','Networking fundamentals'],
+   topics:['AD Architecture','Domain & Forest','Users & Groups','Group Policy','Kerberos Authentication','LDAP','DNS Integration','Trusts','Sites & Replication','AD CS','AD FS','PowerShell for AD','Troubleshooting'],
+   resources:['Active Directory Bible','Microsoft Docs','TryHackMe AD rooms','CBT Nuggets AD Course'],
+   related:['networking','security','powershell'],
+   nextSkills:['azure-ad','group-policy-advanced']},
+  {id:'cybersec',title:'Cybersecurity Fundamentals',icon:'🔐',category:'Security',difficulty:'Intermediate',hours:110,rating:9.0,members:24700,tags:['Security','Cybersecurity','Hacking'],
+   desc:'Information security foundations — threats, vulnerabilities, cryptography, network security, and incident response.',
+   prereqs:['Networking fundamentals','Linux basics','Operating systems basics'],
+   topics:['Security Concepts','Cryptography','Network Security','Web Security','Malware Analysis','Incident Response','Vulnerability Management','Penetration Testing Basics','SIEM','Compliance','Social Engineering','Cloud Security'],
+   resources:['CompTIA Security+ Guide','TryHackMe','HackTheBox','OWASP Top 10'],
+   related:['networking','linux','activedir'],
+   nextSkills:['security-plus','ethical-hacking','soc-analyst']},
+  {id:'vmware',title:'VMware vSphere',icon:'💾',category:'Linux & OS',difficulty:'Intermediate',hours:90,rating:8.1,members:7200,tags:['VMware','Virtualization','vSphere'],
+   desc:'VMware virtualization — ESXi, vCenter, vSAN, HA, DRS, vMotion, and enterprise storage.',
+   prereqs:['Networking fundamentals','Linux or Windows Server basics'],
+   topics:['ESXi Architecture','vCenter Server','VM Management','vSAN','HA & DRS','vMotion','Storage Policies','Networking (DVS)','NSX Basics','Backup & Recovery','Performance Tuning','Licensing'],
+   resources:['VMware Official Docs','VCP-DCV Study Guide','Yellow Bricks Blog','VMware Hands-on Labs'],
+   related:['networking','linux','azure'],
+   nextSkills:['vcp-dcv','nsx','vsphere-advanced']},
+  {id:'ccna',title:'CCNA Certification',icon:'📡',category:'Certification',difficulty:'Intermediate',hours:140,rating:9.0,members:18900,tags:['Networking','CCNA','Cisco','Certification'],
+   desc:'Cisco Certified Network Associate — routing, switching, wireless, security, automation essentials.',
+   prereqs:['Networking fundamentals','IP addressing & subnetting'],
+   topics:['Network Fundamentals','Network Access','IP Connectivity','IP Services','Security Fundamentals','Automation & Programmability','OSPF','EIGRP','BGP Basics','VLAN','STP','NAT','QoS'],
+   resources:['Jeremy IT Lab (YouTube)','CCNA 200-301 Official Guide','Packet Tracer Labs','Boson Practice Exams'],
+   related:['networking','linux','security'],
+   nextSkills:['ccnp-enterprise','ccnp-security']},
+  {id:'ansible',title:'Ansible Automation',icon:'⚙️',category:'DevOps',difficulty:'Intermediate',hours:60,rating:8.8,members:12300,tags:['Ansible','IaC','DevOps','Automation'],
+   desc:'Agentless IT automation — playbooks, roles, variables, inventory, AWX, and infrastructure automation.',
+   prereqs:['Linux fundamentals','Python basics','YAML'],
+   topics:['Ansible Architecture','Inventory','Playbooks','Modules','Variables & Facts','Handlers','Roles','Templates (Jinja2)','Vault','AWX/Tower','Collections','CI/CD Integration'],
+   resources:['Red Hat Ansible Automation','Jeff Geerling Ansible Book','Ansible Galaxy','KodeKloud Ansible'],
+   related:['linux','python','devops','terraform'],
+   nextSkills:['rhce','terraform','awx-advanced']},
+  {id:'terraform',title:'Terraform & IaC',icon:'🏗️',category:'DevOps',difficulty:'Intermediate',hours:70,rating:9.1,members:15700,tags:['IaC','Terraform','DevOps','Cloud'],
+   desc:'Infrastructure as Code with Terraform — HCL, providers, state management, modules, and remote backends.',
+   prereqs:['Cloud basics (any provider)','Linux','Basic programming'],
+   topics:['IaC Concepts','HCL Syntax','Providers','Resources','Variables & Outputs','State Management','Modules','Remote Backends','Workspaces','Provisioners','Terraform Cloud','CI/CD Integration'],
+   resources:['Terraform Up & Running (book)','HashiCorp Learn','KodeKloud Terraform','Gruntwork Blog'],
+   related:['aws','ansible','kubernetes'],
+   nextSkills:['terraform-advanced','pulumi','crossplane']},
+];
+
+let userList = {};
+let currentPage = 'explore';
+let currentSkillId = null;
+let modalMode = 'add';
+let activeListTab = 'All';
+let topicProgress = {};
+
+function loadData(){
+  const saved = localStorage.getItem('mll_list');
+  if(saved) userList = JSON.parse(saved);
+  const tp = localStorage.getItem('mll_topics');
+  if(tp) topicProgress = JSON.parse(tp);
+  
+  if(Object.keys(userList).length === 0){
+    userList = {
+      linux:{status:'Completed',score:9,progress:12,total:12,hours:65,notes:'Great foundation. Essential for everything else.',updated:'2024-03-15'},
+      rhcsa:{status:'Completed',score:8,progress:12,total:12,hours:130,notes:'Exam passed on first attempt!',updated:'2024-05-20'},
+      networking:{status:'Completed',score:8,progress:12,total:12,hours:82,notes:'Subnetting took a while to click.',updated:'2024-04-10'},
+      docker:{status:'Learning',score:null,progress:9,total:12,hours:38,notes:'Working through Compose now.',updated:'2024-12-01'},
+      kubernetes:{status:'Learning',score:null,progress:5,total:15,hours:45,notes:'Complex but rewarding. Focusing on CKA.',updated:'2024-12-02'},
+      python:{status:'Completed',score:8,progress:12,total:12,hours:105,notes:'Using for automation scripts at work.',updated:'2024-07-01'},
+      aws:{status:'On Hold',score:null,progress:7,total:13,hours:35,notes:'Paused while I focus on CKA.',updated:'2024-10-15'},
+      devops:{status:'Learning',score:null,progress:8,total:12,hours:50,notes:'Reading The Phoenix Project.',updated:'2024-11-28'},
+      activedir:{status:'Planned',score:null,progress:0,total:13,hours:0,notes:'Next after finishing Docker.',updated:'2024-12-01'},
+      cybersec:{status:'Planned',score:null,progress:0,total:12,hours:0,notes:'Planning for Security+ after CCNA.',updated:'2024-11-01'},
+      ansible:{status:'Planned',score:null,progress:0,total:12,hours:0,notes:'Will do after finishing K8s.',updated:'2024-11-01'},
+      ccna:{status:'Dropped',score:null,progress:5,total:13,hours:25,notes:'Will revisit later. Too much at once.',updated:'2024-09-01'},
+    };
+    saveData();
+  }
+}
+
+function saveData(){
+  localStorage.setItem('mll_list',JSON.stringify(userList));
+  localStorage.setItem('mll_topics',JSON.stringify(topicProgress));
+}
+
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const el = document.getElementById('nav-'+page);
+  if(el) el.classList.add('active');
+  currentPage = page;
+  if(page==='list') renderList();
+  if(page==='explore') renderExplore();
+  if(page==='profile') renderProfile();
+  if(page==='community') renderCommunity();
+  renderSidebar();
+}
+
+function renderSidebar(){
+  const statuses = ['All','Learning','Completed','Planned','On Hold','Dropped'];
+  const counts = {};
+  statuses.forEach(s=>counts[s]=0);
+  counts['All'] = Object.keys(userList).length;
+  Object.values(userList).forEach(e=>{
+    if(counts[e.status]!==undefined) counts[e.status]++;
+  });
+  
+  const statsEl = document.getElementById('sidebar-stats');
+  const totalHours = Object.values(userList).reduce((a,e)=>a+(e.hours||0),0);
+  const completed = counts['Completed'];
+  statsEl.innerHTML = `
+    <div class="stat-row"><span class="label">Completed</span><span class="val">${completed}</span></div>
+    <div class="stat-row"><span class="label">Learning</span><span class="val">${counts['Learning']}</span></div>
+    <div class="stat-row"><span class="label">Total Hours</span><span class="val">${totalHours}h</span></div>
+    <div class="stat-row"><span class="label">Total Skills</span><span class="val">${counts['All']}</span></div>
+  `;
+  
+  const navEl = document.getElementById('sidebar-lists');
+  navEl.innerHTML = statuses.map(s=>`
+    <a onclick="nav('list');setListTab('${s}')">${s} <span style="float:right;color:var(--text-light)">${counts[s]}</span></a>
+  `).join('');
+}
+
+function setListTab(tab){
+  activeListTab = tab;
+  renderList();
+}
+
+function renderList(){
+  const search = (document.getElementById('list-search')||{}).value||'';
+  const sort = (document.getElementById('list-sort')||{}).value||'title';
+  const statuses = ['All','Learning','Completed','Planned','On Hold','Dropped'];
+  const counts = {All:0,Learning:0,Completed:0,Planned:0,'On Hold':0,Dropped:0};
+  counts.All = Object.keys(userList).length;
+  Object.values(userList).forEach(e=>{ if(counts[e.status]!==undefined) counts[e.status]++; });
+  
+  const tabsEl = document.getElementById('list-tabs');
+  tabsEl.innerHTML = statuses.map(s=>`
+    <div class="list-tab ${activeListTab===s?'active':''}" onclick="setListTab('${s}')">
+      ${s} <span class="count">${counts[s]}</span>
+    </div>
+  `).join('');
+  
+  let entries = Object.entries(userList).map(([id,data])=>({id,...data,skill:SKILLS_DB.find(s=>s.id===id)||{title:id,icon:'📚',tags:[],category:''}}));
+  if(activeListTab !== 'All') entries = entries.filter(e=>e.status===activeListTab);
+  if(search) entries = entries.filter(e=>e.skill.title.toLowerCase().includes(search.toLowerCase()));
+  
+  entries.sort((a,b)=>{
+    if(sort==='title') return a.skill.title.localeCompare(b.skill.title);
+    if(sort==='rating') return (b.score||0)-(a.score||0);
+    if(sort==='progress') return ((b.progress/b.total)||0)-((a.progress/a.total)||0);
+    if(sort==='updated') return new Date(b.updated)-new Date(a.updated);
+    return 0;
+  });
+  
+  const tbody = document.getElementById('list-body');
+  if(!entries.length){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px">No skills found.</td></tr>'; return; }
+  
+  tbody.innerHTML = entries.map((e,i)=>{
+    const prog = e.total ? Math.round((e.progress/e.total)*100) : 0;
+    return `<tr>
+      <td style="color:var(--text-muted)">${i+1}</td>
+      <td>
+        <div class="skill-title-cell">
+          <div class="skill-thumb-wrap" style="font-size:18px">${e.skill.icon}</div>
+          <div>
+            <a class="skill-name" onclick="openDetail('${e.id}')">${e.skill.title}</a>
+            <div class="skill-tags">${(e.skill.tags||[]).slice(0,3).map(t=>`<span class="skill-tag">${t}</span>`).join('')}</div>
+            ${e.notes?`<div style="font-size:10px;color:var(--text-muted);margin-top:2px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.notes}</div>`:''}
+          </div>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div class="progress-bar-wrap"><div class="progress-bar" style="width:${prog}%"></div></div>
+          <span style="font-size:10px;color:var(--text-muted)">${e.progress||0}/${e.total||'?'}</span>
+        </div>
+      </td>
+      <td style="text-align:center">
+        ${e.score?`<span style="background:var(--mal-blue);color:#fff;padding:2px 6px;font-weight:700;font-size:11px">${e.score}</span>`:`<span style="color:var(--text-light);font-size:10px">-</span>`}
+      </td>
+      <td><span class="status-badge status-${e.status.replace(' ','')}">${e.status}</span></td>
+      <td style="text-align:right;color:var(--text-muted)">${e.hours||0}h</td>
+      <td style="color:var(--text-light);font-size:10px">${formatDate(e.updated)}</td>
+      <td>
+        <a style="color:var(--link);cursor:pointer;font-size:11px" onclick="openEditModal('${e.id}')">Edit</a>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderExplore(){
+  const cat = document.getElementById('filter-cat').value;
+  const diff = document.getElementById('filter-diff').value;
+  const sort = document.getElementById('filter-sort').value;
+  const search = document.getElementById('explore-search').value.toLowerCase();
+  
+  let skills = [...SKILLS_DB];
+  if(cat) skills = skills.filter(s=>s.category===cat);
+  if(diff) skills = skills.filter(s=>s.difficulty===diff);
+  if(search) skills = skills.filter(s=>s.title.toLowerCase().includes(search)||s.tags.some(t=>t.toLowerCase().includes(search)));
+  
+  skills.sort((a,b)=>{
+    if(sort==='rating') return b.rating-a.rating;
+    if(sort==='title') return a.title.localeCompare(b.title);
+    if(sort==='members') return b.members-a.members;
+    if(sort==='hours') return a.hours-b.hours;
+    return 0;
+  });
+  
+  document.getElementById('explore-count').textContent = `${skills.length} skills found`;
+  
+  const colors = {
+    'Linux & OS':'#1565c0','Networking':'#1b5e20','Cloud':'#e65100',
+    'Containers':'#0277bd','Security':'#880e4f','Programming':'#4a148c',
+    'DevOps':'#006064','Database':'#558b2f','Certification':'#4e342e'
+  };
+  
+  document.getElementById('explore-grid').innerHTML = skills.map(s=>{
+    const inList = userList[s.id];
+    const bg = colors[s.category]||'var(--mal-blue)';
+    return `<div class="skill-card" onclick="openDetail('${s.id}')">
+      <div class="skill-card-icon" style="background:${bg}">
+        <span style="font-size:40px">${s.icon}</span>
+        <div class="score-box">${s.rating}</div>
+        ${inList?`<div style="position:absolute;top:4px;left:4px;background:#43a047;color:#fff;font-size:9px;padding:1px 4px;border-radius:1px">${inList.status}</div>`:''}
+      </div>
+      <div class="skill-card-body">
+        <div class="skill-card-title">${s.title}</div>
+        <div class="skill-card-meta">${s.category} · <span class="diff-badge diff-${s.difficulty}" style="font-size:9px">${s.difficulty}</span></div>
+        <div class="skill-card-meta" style="margin-top:3px">~${s.hours}h · ${(s.members/1000).toFixed(1)}k members</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id){
+  currentSkillId = id;
+  const skill = SKILLS_DB.find(s=>s.id===id);
+  if(!skill) return;
+  
+  const entry = userList[id];
+  if(!topicProgress[id]) topicProgress[id] = {};
+  
+  const prog = entry ? Math.round(((entry.progress||0)/(entry.total||skill.topics.length))*100) : 0;
+  
+  document.getElementById('detail-breadcrumb').textContent = skill.title;
+  
+  const topicsHtml = skill.topics.map((t,i)=>{
+    const key = `${id}_${i}`;
+    const done = topicProgress[id][i] || false;
+    return `<li class="topic-item">
+      <input type="checkbox" class="topic-check" ${done?'checked':''} onchange="toggleTopic('${id}',${i},this.checked)">
+      <span class="topic-name ${done?'done':''}" id="topic-${id}-${i}">${t}</span>
+      ${i===0&&!done?`<span class="topic-badge">Currently Studying</span>`:''}
+    </li>`;
+  }).join('');
+  
+  const relatedHtml = skill.related.map(rid=>{
+    const rs = SKILLS_DB.find(s=>s.id===rid);
+    return rs ? `<a style="color:var(--link);text-decoration:none;font-size:11px;display:block;padding:3px 0;border-bottom:1px solid #f0f2f8;cursor:pointer" onclick="openDetail('${rid}')">${rs.icon} ${rs.title}</a>` : '';
+  }).join('');
+  
+  const nextHtml = skill.nextSkills.map(nid=>{
+    const ns = SKILLS_DB.find(s=>s.id===nid);
+    return ns ? `<span onclick="openDetail('${nid}')" style="cursor:pointer;display:inline-block;background:var(--tag-bg);color:var(--link);font-size:10px;padding:2px 6px;border-radius:1px;border:1px solid #c5d0e8;margin:2px">${ns.icon} ${ns.title}</span>` : '';
+  }).join('');
+  
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-banner">
+        <div class="detail-icon">${skill.icon}</div>
+        <div class="detail-title-area">
+          <div class="detail-title">${skill.title}</div>
+          <div class="detail-meta">${skill.category} · ${skill.difficulty} · ~${skill.hours} hours</div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-sidebar">
+          <div class="add-list-panel" style="margin-bottom:8px">
+            ${entry?`
+              <div style="font-size:11px;font-weight:700;margin-bottom:4px">In your list:</div>
+              <span class="status-badge status-${entry.status.replace(' ','')}">${entry.status}</span>
+              ${entry.score?`<div style="margin-top:4px;font-size:11px">Score: <strong>${entry.score}/10</strong></div>`:''}
+              <div style="margin-top:4px" class="progress-bar-wrap" style="width:100%"><div class="progress-bar" style="width:${prog}%"></div></div>
+              <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${entry.progress||0}/${entry.total||skill.topics.length} topics</div>
+              <button style="margin-top:6px;width:100%;background:#e65100;color:#fff;border:none;padding:4px;font-size:11px;cursor:pointer" onclick="openEditModal('${skill.id}')">Edit Entry</button>
+            `:`
+              <button style="width:100%;background:var(--mal-blue);color:#fff;border:none;padding:6px;font-size:12px;cursor:pointer;font-weight:700" onclick="openAddModalForSkill('${skill.id}')">+ Add to My List</button>
+            `}
+          </div>
+          <table class="info-table">
+            <tr><td>Category</td><td>${skill.category}</td></tr>
+            <tr><td>Difficulty</td><td><span class="diff-badge diff-${skill.difficulty}">${skill.difficulty}</span></td></tr>
+            <tr><td>Est. Hours</td><td>~${skill.hours}h</td></tr>
+            <tr><td>Score</td><td><span style="color:var(--star)">★</span> ${skill.rating}/10</td></tr>
+            <tr><td>Members</td><td>${skill.members.toLocaleString()}</td></tr>
+            <tr><td>Topics</td><td>${skill.topics.length}</td></tr>
+          </table>
+          <div style="margin-top:8px">
+            <div class="section-title" style="margin-bottom:4px">Related</div>
+            ${relatedHtml}
+          </div>
+        </div>
+        <div class="detail-content">
+          <div class="section-block">
+            <div class="section-title">Synopsis</div>
+            <div class="section-body">${skill.desc}</div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Prerequisites</div>
+            <div class="section-body">
+              ${skill.prereqs.map(p=>`<span style="display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:11px;padding:2px 8px;border-radius:1px;margin:2px">${p}</span>`).join('')}
+            </div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Topics / Curriculum (${skill.topics.length} topics)</div>
+            <ul class="topic-list">${topicsHtml}</ul>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Learning Resources</div>
+            <div class="section-body">
+              ${skill.resources.map((r,i)=>`<div style="padding:4px 0;border-bottom:1px solid #f0f2f8;font-size:11px">
+                <span style="color:var(--text-muted)">${i+1}.</span> ${r}
+              </div>`).join('')}
+            </div>
+          </div>
+          <div class="section-block">
+            <div class="section-title">Recommended Next Skills</div>
+            <div class="section-body">${nextHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  nav('detail');
+}
+
+function toggleTopic(skillId,idx,checked){
+  if(!topicProgress[skillId]) topicProgress[skillId]={};
+  topicProgress[skillId][idx] = checked;
+  saveData();
+  const nameEl = document.getElementById(`topic-${skillId}-${idx}`);
+  if(nameEl){ nameEl.classList.toggle('done',checked); }
+  if(userList[skillId]){
+    const skill = SKILLS_DB.find(s=>s.id===skillId);
+    const done = Object.values(topicProgress[skillId]).filter(v=>v).length;
+    userList[skillId].progress = done;
+    userList[skillId].total = skill ? skill.topics.length : userList[skillId].total;
+    userList[skillId].updated = new Date().toISOString().slice(0,10);
+    saveData();
+  }
+}
+
+function renderProfile(){
+  const counts = {All:0,Learning:0,Completed:0,Planned:0,'On Hold':0,Dropped:0};
+  counts.All = Object.keys(userList).length;
+  Object.values(userList).forEach(e=>{ if(counts[e.status]!==undefined) counts[e.status]++; });
+  const totalHours = Object.values(userList).reduce((a,e)=>a+(e.hours||0),0);
+  const scores = Object.values(userList).filter(e=>e.score).map(e=>e.score);
+  const avgScore = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '-';
+  
+  document.getElementById('profile-stats-row').innerHTML = [
+    {num:counts.All,lbl:'Total Skills'},
+    {num:counts.Completed,lbl:'Completed'},
+    {num:counts.Learning,lbl:'Learning'},
+    {num:totalHours+'h',lbl:'Hours Studied'},
+    {num:avgScore,lbl:'Mean Score'},
+  ].map(s=>`<div class="pstat"><div class="num">${s.num}</div><div class="lbl">${s.lbl}</div></div>`).join('');
+  
+  const total = counts.All || 1;
+  const segments = [
+    {s:'Completed',color:'#1a237e',label:'Completed'},
+    {s:'Learning',color:'#2e7d32',label:'Learning'},
+    {s:'Planned',color:'#4a148c',label:'Planned'},
+    {s:'On Hold',color:'#e65100',label:'On Hold'},
+    {s:'Dropped',color:'#b71c1c',label:'Dropped'},
+  ];
+  
+  document.getElementById('profile-stat-bar').innerHTML = segments.map(seg=>{
+    const pct = Math.round((counts[seg.s]/total)*100);
+    return pct ? `<div class="stat-bar-seg" style="width:${pct}%;background:${seg.color}">${pct>8?pct+'%':''}</div>` : '';
+  }).join('');
+  
+  document.getElementById('profile-stat-legend').innerHTML = segments.map(seg=>
+    `<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted)">
+      <div style="width:10px;height:10px;background:${seg.color}"></div>${seg.label}: ${counts[seg.s]}
+    </div>`
+  ).join('');
+  
+  const activity = [
+    {icon:'📘',text:'Started studying <strong>Kubernetes</strong> — Chapter 6: Services',time:'2h ago',color:'#2e7d32'},
+    {icon:'✅',text:'Marked topic "Docker Compose" as complete',time:'5h ago',color:'#1a237e'},
+    {icon:'⭐',text:'Rated <strong>Python Programming</strong> 8/10',time:'1d ago',color:'#f5a623'},
+    {icon:'📝',text:'Added notes to <strong>Docker</strong>',time:'2d ago',color:'var(--mal-blue)'},
+    {icon:'🎯',text:'Set <strong>Ansible</strong> as Planned',time:'3d ago',color:'#4a148c'},
+    {icon:'✅',text:'Completed <strong>Linux Fundamentals</strong> — 12/12 topics',time:'1w ago',color:'#1a237e'},
+  ];
+  
+  document.getElementById('activity-feed').innerHTML = activity.map(a=>
+    `<div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div>${a.icon} ${a.text}</div>
+      <span class="activity-time">${a.time}</span>
+    </div>`
+  ).join('');
+  
+  const completed = Object.entries(userList).filter(([,e])=>e.status==='Completed').map(([id,e])=>{
+    const skill = SKILLS_DB.find(s=>s.id===id)||{title:id,icon:'📚'};
+    return {id,skill,score:e.score,updated:e.updated};
+  });
+  
+  document.getElementById('completed-list').innerHTML = completed.map(e=>
+    `<tr>
+      <td><a class="skill-name" onclick="openDetail('${e.id}')">${e.skill.icon} ${e.skill.title}</a></td>
+      <td style="text-align:center">${e.score?`<span style="background:var(--mal-blue);color:#fff;padding:2px 6px;font-weight:700;font-size:11px">${e.score}</span>`:'<span style="color:var(--text-light)">-</span>'}</td>
+      <td style="color:var(--text-light);font-size:10px">${formatDate(e.updated)}</td>
+    </tr>`
+  ).join('');
+  
+  const favSkills = Object.entries(userList).filter(([,e])=>e.score>=8).slice(0,5);
+  document.getElementById('fav-skills').innerHTML = favSkills.map(([id,e])=>{
+    const skill = SKILLS_DB.find(s=>s.id===id)||{title:id,icon:'📚'};
+    return `<div style="padding:4px 0;border-bottom:1px solid #f0f2f8;cursor:pointer;font-size:11px" onclick="openDetail('${id}')">
+      ${skill.icon} <a style="color:var(--link)">${skill.title}</a>
+      <span style="float:right;color:var(--star)">★${e.score}</span>
+    </div>`;
+  }).join('') || '<div style="color:var(--text-muted);font-size:11px">Rate skills to see favorites</div>';
+  
+  const dist = [10,9,8,7,6,5,4,3,2,1];
+  document.getElementById('score-dist').innerHTML = dist.map(n=>{
+    const c = Object.values(userList).filter(e=>e.score===n).length;
+    return `<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;font-size:10px">
+      <span style="width:10px;text-align:right;color:var(--text-muted)">${n}</span>
+      <div style="flex:1;background:#e0e0e0;height:8px;border-radius:1px"><div style="width:${c*25}%;background:var(--mal-blue);height:8px;border-radius:1px;max-width:100%"></div></div>
+      <span style="width:12px;color:var(--text-muted)">${c||''}</span>
+    </div>`;
+  }).join('');
+  
+  const achievements = [
+    {emoji:'🎓',name:'Certified',desc:'First certification completed'},
+    {emoji:'🔥',name:'On Fire',desc:'7 day streak'},
+    {emoji:'💯',name:'Century',desc:'100+ hours studied'},
+    {emoji:'⚡',name:'Fast Learner',desc:'Completed 3 skills'},
+    {emoji:'🐧',name:'Penguin',desc:'Mastered Linux'},
+    {emoji:'🐍',name:'Pythonista',desc:'Mastered Python'},
+  ];
+  document.getElementById('achievements').innerHTML = achievements.map(a=>
+    `<span title="${a.name}: ${a.desc}" style="font-size:20px;cursor:default">${a.emoji}</span>`
+  ).join('');
+}
+
+function renderCommunity(){
+  const reviews = [
+    {user:'devops_guru',skill:'Kubernetes',rating:10,text:'One of the hardest but most rewarding skills. Take it slow and lab everything. The CKA exam is tough but worth it.',time:'2 days ago'},
+    {user:'sysadmin_pro',skill:'RHCSA',rating:9,text:'Essential for any Linux admin. The hands-on exam format is great — really tests your practical skills.',time:'3 days ago'},
+    {user:'netking',skill:'CCNA',rating:8,text:'Jeremy\'s IT Lab on YouTube is absolutely the best resource. Watch it twice. Lab in Packet Tracer daily.',time:'5 days ago'},
+    {user:'cloudnative',skill:'Terraform',rating:9,text:'Game-changer for cloud infrastructure. Modules take time to understand but once they click, you won\'t go back.',time:'1 week ago'},
+  ];
+  
+  document.getElementById('community-reviews').innerHTML = reviews.map(r=>{
+    const skill = SKILLS_DB.find(s=>s.title===r.skill)||{icon:'📚'};
+    return `<div style="padding:10px;border-bottom:1px solid #f0f2f8">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <div style="width:32px;height:32px;background:var(--mal-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff">${r.user[0].toUpperCase()}</div>
+        <div>
+          <strong style="font-size:12px">${r.user}</strong>
+          <span style="font-size:11px;color:var(--text-muted)"> reviewed </span>
+          <strong style="font-size:12px;color:var(--link)">${skill.icon} ${r.skill}</strong>
+        </div>
+        <div style="margin-left:auto">
+          <span style="background:var(--mal-blue);color:#fff;padding:2px 6px;font-size:11px;font-weight:700">${r.rating}</span>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text);line-height:1.5">${r.text}</p>
+      <div style="font-size:10px;color:var(--text-light)">${r.time} · <a style="color:var(--link)">Helpful (${Math.floor(Math.random()*30+5)})</a> · <a style="color:var(--link)">Reply</a></div>
+    </div>`;
+  }).join('');
+  
+  const topLearners = [
+    {name:'devops_guru',hours:580,completed:18},
+    {name:'k8s_wizard',hours:430,completed:14},
+    {name:'sysadmin_pro',hours:390,completed:13},
+    {name:'netking',hours:350,completed:11},
+    {name:'TechLearner',hours:totalHours(),completed:completedCount()},
+  ];
+  topLearners.sort((a,b)=>b.hours-a.hours);
+  
+  document.getElementById('top-learners').innerHTML = topLearners.map((l,i)=>
+    `<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f0f2f8;font-size:11px">
+      <span style="color:var(--text-light);width:14px">${i+1}</span>
+      <div style="width:22px;height:22px;background:var(--mal-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0">${l.name[0].toUpperCase()}</div>
+      <div style="flex:1">${l.name==='TechLearner'?`<strong>${l.name}</strong>`:l.name}</div>
+      <div style="color:var(--text-muted);text-align:right">${l.hours}h</div>
+    </div>`
+  ).join('');
+  
+  document.getElementById('popular-skills').innerHTML = SKILLS_DB.sort((a,b)=>b.members-a.members).slice(0,6).map((s,i)=>
+    `<div style="padding:4px 0;border-bottom:1px solid #f0f2f8;cursor:pointer;font-size:11px" onclick="openDetail('${s.id}')">
+      <span style="color:var(--text-light)">${i+1}.</span>
+      ${s.icon} <a style="color:var(--link)">${s.title}</a>
+      <div style="font-size:10px;color:var(--text-muted)">${(s.members/1000).toFixed(1)}k members</div>
+    </div>`
+  ).join('');
+}
+
+function totalHours(){ return Object.values(userList).reduce((a,e)=>a+(e.hours||0),0); }
+function completedCount(){ return Object.values(userList).filter(e=>e.status==='Completed').length; }
+
+let modalSkillId = null;
+
+function openAddModal(){
+  const skills = SKILLS_DB.filter(s=>!userList[s.id]);
+  if(!skills.length){ notify('All skills already in your list!'); return; }
+  openAddModalForSkill(skills[0].id);
+}
+
+function openAddModalForSkill(id){
+  modalSkillId = id;
+  modalMode = 'add';
+  const skill = SKILLS_DB.find(s=>s.id===id);
+  document.getElementById('modal-title').textContent = 'Add to My List';
+  document.getElementById('modal-icon').textContent = skill.icon;
+  document.getElementById('modal-skill-name').textContent = skill.title;
+  document.getElementById('modal-skill-cat').textContent = skill.category + ' · ' + skill.difficulty;
+  document.getElementById('form-status').value = 'Planned';
+  document.getElementById('form-score').value = '';
+  document.getElementById('form-progress').value = '';
+  document.getElementById('form-total').value = skill.topics.length;
+  document.getElementById('form-hours').value = '';
+  document.getElementById('form-notes').value = '';
+  document.getElementById('btn-remove').classList.add('hidden');
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function openEditModal(id){
+  modalSkillId = id;
+  modalMode = 'edit';
+  const skill = SKILLS_DB.find(s=>s.id===id)||{title:id,icon:'📚',category:'',difficulty:'',topics:[]};
+  const entry = userList[id]||{};
+  document.getElementById('modal-title').textContent = 'Edit: ' + skill.title;
+  document.getElementById('modal-icon').textContent = skill.icon;
+  document.getElementById('modal-skill-name').textContent = skill.title;
+  document.getElementById('modal-skill-cat').textContent = skill.category + ' · ' + skill.difficulty;
+  document.getElementById('form-status').value = entry.status||'Planned';
+  document.getElementById('form-score').value = entry.score||'';
+  document.getElementById('form-progress').value = entry.progress||0;
+  document.getElementById('form-total').value = entry.total||skill.topics.length;
+  document.getElementById('form-hours').value = entry.hours||0;
+  document.getElementById('form-notes').value = entry.notes||'';
+  document.getElementById('btn-remove').classList.remove('hidden');
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+
+function saveToList(){
+  const status = document.getElementById('form-status').value;
+  const score = parseInt(document.getElementById('form-score').value)||null;
+  const progress = parseInt(document.getElementById('form-progress').value)||0;
+  const total = parseInt(document.getElementById('form-total').value)||1;
+  const hours = parseInt(document.getElementById('form-hours').value)||0;
+  const notes = document.getElementById('form-notes').value;
+  
+  userList[modalSkillId] = {status,score,progress,total,hours,notes,updated:new Date().toISOString().slice(0,10)};
+  saveData();
+  closeModal();
+  notify(modalMode==='add'?'Added to your list!':'Entry updated!');
+  renderSidebar();
+  if(currentPage==='list') renderList();
+  if(currentPage==='explore') renderExplore();
+  if(currentPage==='detail') openDetail(modalSkillId);
+}
+
+function removeFromList(){
+  delete userList[modalSkillId];
+  saveData();
+  closeModal();
+  notify('Removed from your list.');
+  renderSidebar();
+  if(currentPage==='list') renderList();
+  if(currentPage==='explore') renderExplore();
+  if(currentPage==='detail') openDetail(modalSkillId);
+}
+
+function filterByTag(tag){
+  nav('explore');
+  document.getElementById('explore-search').value = tag;
+  renderExplore();
+}
+
+function globalSearch(){
+  const q = document.getElementById('global-search').value;
+  nav('explore');
+  document.getElementById('explore-search').value = q;
+  renderExplore();
+}
+
+function exportList(){
+  const data = Object.entries(userList).map(([id,e])=>{
+    const skill = SKILLS_DB.find(s=>s.id===id)||{title:id};
+    return `${skill.title}\t${e.status}\t${e.score||'-'}\t${e.hours||0}h`;
+  }).join('\n');
+  notify('List copied to clipboard!');
+  navigator.clipboard.writeText(data).catch(()=>{});
+}
+
+function formatDate(d){
+  if(!d) return '-';
+  const date = new Date(d);
+  const now = new Date();
+  const diff = Math.floor((now-date)/(1000*60*60*24));
+  if(diff===0) return 'Today';
+  if(diff===1) return 'Yesterday';
+  if(diff<7) return diff+'d ago';
+  if(diff<30) return Math.floor(diff/7)+'w ago';
+  return Math.floor(diff/30)+'mo ago';
+}
+
+function notify(msg){
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+loadData();
+renderSidebar();
+renderExplore();
+</script>
+</body>
+</html>
